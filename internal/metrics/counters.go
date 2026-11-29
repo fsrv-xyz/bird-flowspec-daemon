@@ -30,6 +30,16 @@ var (
 	counterMetrics = counterMetricsRegistry{}
 )
 
+// AddNamedCounters queues the named counters the rules refer to. A counter that exists already keeps its count.
+func AddNamedCounters(nft *nftables.Conn, table *nftables.Table) {
+	for _, c := range counters {
+		nft.AddObject(&nftables.CounterObj{
+			Name:  c,
+			Table: table,
+		})
+	}
+}
+
 func InstallNamedCounters(table *nftables.Table) error {
 	nft, err := nftables.New()
 	if err != nil {
@@ -37,12 +47,7 @@ func InstallNamedCounters(table *nftables.Table) error {
 	}
 	defer nft.CloseLasting()
 
-	for _, c := range counters {
-		nft.AddObject(&nftables.CounterObj{
-			Name:  c,
-			Table: table,
-		})
-	}
+	AddNamedCounters(nft, table)
 
 	// Create prometheus metrics
 	counterMetrics.packets = promauto.NewGaugeVec(prometheus.GaugeOpts{
