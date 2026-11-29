@@ -256,16 +256,8 @@ func main() {
 			} else {
 				metrics.FlowSpecRoutesTotal.Set(float64(len(nftRules)))
 			}
-			if config.enableCounter {
-				// A reload of the ruleset drops the counters the rules refer to.
-				metrics.AddNamedCounters(nft, table)
-			}
-			nft.FlushChain(chain)
-			for _, rule := range nftRules {
-				nft.AddRule(rule)
-			}
 			start := time.Now()
-			if err := nft.Flush(); err != nil {
+			if err := rulebuilder.ApplyRules(nft, table, chain, nftRules, config.enableCounter); err != nil {
 				panic(err)
 			}
 			slog.Info("nftables updated", slog.String("duration", time.Since(start).String()))

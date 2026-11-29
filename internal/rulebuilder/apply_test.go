@@ -1,6 +1,6 @@
 //go:build linux
 
-package metrics_test
+package rulebuilder_test
 
 import (
 	"runtime"
@@ -12,6 +12,7 @@ import (
 	"golang.org/x/sys/unix"
 
 	"bird-flowspec-daemon/internal/metrics"
+	"bird-flowspec-daemon/internal/rulebuilder"
 )
 
 // Runs the rest of the test in a network namespace of its own, so the host's ruleset stays untouched.
@@ -22,7 +23,7 @@ func enterNetNS(t *testing.T) {
 	}
 }
 
-func TestRuleRefersToCounterAfterReload(t *testing.T) {
+func TestApplyRulesAfterReload(t *testing.T) {
 	enterNetNS(t)
 	nft, err := nftables.New()
 	require.NoError(t, err)
@@ -38,11 +39,10 @@ func TestRuleRefersToCounterAfterReload(t *testing.T) {
 	nft.AddChain(chain)
 	require.NoError(t, nft.Flush())
 
-	metrics.AddNamedCounters(nft, table)
-	nft.AddRule(&nftables.Rule{Table: table, Chain: chain, Exprs: []expr.Any{
+	rule := &nftables.Rule{Table: table, Chain: chain, Exprs: []expr.Any{
 		&expr.Objref{Type: int(nftables.ObjTypeCounter), Name: metrics.CounterFlowSpecHandled},
-	}})
-	require.NoError(t, nft.Flush())
+	}}
+	require.NoError(t, rulebuilder.ApplyRules(nft, table, chain, []*nftables.Rule{rule}, true))
 }
 
 func TestAddNamedCountersKeepsExistingCounts(t *testing.T) {
