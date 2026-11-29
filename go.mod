@@ -7,7 +7,7 @@ require (
 	github.com/google/nftables v0.2.1-0.20240923151943-ed578af895ee
 	github.com/prometheus/client_golang v1.25.0
 	github.com/stretchr/testify v1.12.1
-	golang.org/x/sys v0.48.0
+	golang.org/x/sys v0.50.0
 )
 
 require (
