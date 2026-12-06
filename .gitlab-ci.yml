@@ -10,7 +10,7 @@ include:
   - component: $CI_SERVER_FQDN/fsrvcorp/ci-components/semver@0.1.0
 packages:
   stage: release
-  image: goreleaser/goreleaser@sha256:fe48bfa2b4057fc83160c3dc27257570072f3816ae8cb63c7cc2f8ec5810ed17
+  image: goreleaser/goreleaser@sha256:f7b88afd5a1bcb05c66068df2dd64b08a217587798d5d213d0bbc19029024b80
   script:
     - git reset --hard $CI_COMMIT_SHA
     - git clean -ffdx
