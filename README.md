@@ -30,6 +30,17 @@ table inet filter {
 ```
 The flowspec rules will be inserted into the `flowspec` chain. A jump / goto to this chain is required in order to apply the rules.
 
+On NixOS, the flake's module brings the package and the service. The chain and the jump to it stay yours:
+```nix
+{
+  imports = [ inputs.bird-flowspec-daemon.nixosModules.default ];
+  services.bird-flowspec-daemon = {
+    enable = true;
+    enableCounter = true;
+  };
+}
+```
+
 ### Configuration
 Configuration can be done via command line arguments or environment variables.
 This repository contains an example systemd service file that can be used to start the daemon.

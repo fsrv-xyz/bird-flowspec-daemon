@@ -41,3 +41,13 @@ deb mirror:
         URL="$(curl --upload-file ${file} https://t.fsrv.xyz)"
         curl -X POST --fail -F token=$CI_JOB_TOKEN -F "variables[PACKAGE_URL]=${URL}" -F ref=main https://ref.ci/api/v4/projects/185/trigger/pipeline
       done
+
+# Also runs the unit tests and fails on a stale vendorHash.
+nix:
+  stage: test
+  tags: [ microvm ]
+  interruptible: true
+  variables:
+    NIX_CONFIG: "experimental-features = nix-command flakes"
+  script:
+    - nix flake check -L
